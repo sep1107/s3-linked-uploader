@@ -5,18 +5,17 @@ const DEFAULT_SETTINGS = {
   uploads: {},
 };
 
-const MEDIA_EXTENSIONS = new Set([
-  "jpg", "jpeg", "png", "gif", "webp", "avif",
-  "mp4", "mov", "m4v", "mp3", "m4a", "wav", "ogg",
-]);
-
 const MIME_TYPES = {
+  avif: "image/avif",
+  bmp: "image/bmp",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
   png: "image/png",
   gif: "image/gif",
   webp: "image/webp",
-  avif: "image/avif",
+  svg: "image/svg+xml",
+  tif: "image/tiff",
+  tiff: "image/tiff",
   mp4: "video/mp4",
   mov: "video/quicktime",
   m4v: "video/x-m4v",
@@ -24,6 +23,7 @@ const MIME_TYPES = {
   m4a: "audio/mp4",
   wav: "audio/wav",
   ogg: "audio/ogg",
+  pdf: "application/pdf",
 };
 
 module.exports = class S3LinkedUploader extends Plugin {
@@ -76,7 +76,7 @@ module.exports = class S3LinkedUploader extends Plugin {
       for (const reference of references) {
         if (!reference.link || !reference.original) continue;
         const file = this.app.metadataCache.getFirstLinkpathDest(reference.link, note.path);
-        if (!file || !MEDIA_EXTENSIONS.has(file.extension.toLowerCase())) continue;
+        if (!file || file.extension.toLowerCase() === "md") continue;
 
         const attachment = attachments.get(file.path) || { file, references: [] };
         if (!attachment.references.some((item) => item.note.path === note.path && item.original === reference.original)) {
@@ -130,7 +130,7 @@ module.exports = class S3LinkedUploader extends Plugin {
 
   remoteLink(reference, file, url) {
     if (reference.original.startsWith("![[") || reference.original.startsWith("[[")) {
-      return ["jpg", "jpeg", "png", "gif", "webp", "avif"].includes(file.extension.toLowerCase())
+      return MIME_TYPES[file.extension.toLowerCase()]?.startsWith("image/")
         ? `![${file.basename}](${url})`
         : `[${file.name}](${url})`;
     }
