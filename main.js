@@ -231,5 +231,20 @@ class S3LinkedUploaderSettings extends PluginSettingTab {
           this.plugin.settings.noteFolders = value.trim();
           await this.plugin.saveSettings();
         }));
+
+    new Setting(containerEl)
+      .setName("立即上传")
+      .setDesc("上传指定笔记目录中引用的本地媒体，并回写链接。")
+      .addButton((button) => button
+        .setButtonText("上传指定笔记关联附件")
+        .setCta()
+        .onClick(async () => {
+          button.setDisabled(true);
+          try {
+            await this.plugin.uploadAttachments();
+          } finally {
+            button.setDisabled(false);
+          }
+        }));
   }
 }
